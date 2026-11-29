@@ -98,29 +98,36 @@ menubar = pygame.Rect(0, 0, screen_rect.width, screen_rect.bottom - 660)
 menu_label = {
     "File": ["Open", "Save"],
     "Edit": ["Clear"],
-    "Foo": [],
+    "View": ["Grid"],
 }
 
 def menu_function(button: str, item: str):
     pass
 
 # Side Panel
-
 brush_pos = 30
 brush_size = 1
 brush_types = ["Square", "Line", "Box", "Eraser", "Picker"]
 brush_type = 0
 sidebar = pygame.Rect((menubar.bottomleft), (screen_rect.right - 660, screen_rect.height - menubar.height))
 
-
 # Canvas
-size_textbox = -1
+text_input = False
+input_key = ""
+size_textbox = -1    
+canvas_size = ["", ""]
+dim_text = ["", ""]  
 
-pixel_size = 40
+pixel_size = 20
 current_color = ""
 canvas_window = pygame.Rect(sidebar.topright, (660, 660))
-canvas_rect = pygame.Rect(topleft=sidebar.topright)
+canvas_rect = pygame.Rect(0, 0, 50, 50, center=canvas_window.center)
 
+def draw(*args):
+    pass
+
+def redraw_canvas(*args):
+    pass
 
 running = True
 while running:
@@ -131,19 +138,19 @@ while running:
             click = True
         if event.type == pygame.MOUSEBUTTONUP:
             click = False
+        if event.type == pygame.KEYDOWN and text_input:
+            input_key = event.key
 
     screen.fill("white")
     mouse_pos = pygame.mouse.get_pos()
 
-    pygame.draw.rect(screen, "gray", canvas_rect, 4)
-
+    pygame.draw.rect(screen, "gray", canvas_window, 4)
 
     # Draw Sidebar
     pygame.draw.rect(screen, "black", sidebar, 4)
 
     # Sidebar Logic
-    # Canvas Sizer
-
+    # Canvas Resizing
     text = monocraft.render("Canvas Size", False, "black")
     text_rect = text.get_rect(center=(sidebar.centerx, sidebar.height / 8 * 1.25))
     screen.blit(text, text_rect)
@@ -157,24 +164,41 @@ while running:
 
     for i in range(2):
         size_rect = pygame.draw.rect(screen, "lightgray", (size_box.left if not i else size_box.right - 60, size_box.top, 60, 30))
-        
+        focused = False
         if size_rect.collidepoint(mouse_pos):
             focused = True
             if click:
                 click = False
+                text_input = True
                 size_textbox = i
-                _dim_text = []
-        else:
-            focused = False
-            size_textbox = -1
-            pygame.key.stop_text_input()
-
             
+        if i == size_textbox:
+            if input_key != "":
+                key = pygame.key.name(input_key)
+
+                if key.isdigit() and len(canvas_size[i]) < 2:
+                    dimension = canvas_window.width if not i else canvas_window.height
+
+                    if int(canvas_size[i] + key) > 0 and int(canvas_size[i] + key) <= dimension // pixel_size:
+                        canvas_size[i] += key
+                elif input_key == pygame.K_BACKSPACE and len(canvas_size[i]) > 0:
+                    canvas_size[i] = canvas_size[i][:-1]
+                
+                input_key = ""
+
+            if not size_rect.collidepoint(mouse_pos):
+                focused = False
+                text_input = False
+                input_key = ""
+                size_textbox = -1
+                redraw_canvas(canvas_size)
+                
         pygame.draw.rect(screen, "gray" if focused else "lightgray", size_rect)
         pygame.draw.rect(screen, "black", size_rect, 2)
-
-
-
+        
+        text = monocraft.render(canvas_size[i], False, "black")
+        text_rect = text.get_rect(center=size_rect.center)
+        screen.blit(text, text_rect)
 
     # Brush Slider
     text = monocraft.render(f"Brush Size:{brush_size:>2}", False, "black")
