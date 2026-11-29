@@ -114,8 +114,12 @@ sidebar = pygame.Rect((menubar.bottomleft), (screen_rect.right - 660, screen_rec
 
 
 # Canvas
+size_textbox = -1
+
+pixel_size = 40
 current_color = ""
-canvas_window = pygame.Rect((sidebar.topright), (660, 660))
+canvas_window = pygame.Rect(sidebar.topright, (660, 660))
+canvas_rect = pygame.Rect(topleft=sidebar.topright)
 
 
 running = True
@@ -131,19 +135,53 @@ while running:
     screen.fill("white")
     mouse_pos = pygame.mouse.get_pos()
 
-    pygame.draw.rect(screen, "gray", canvas_window, 4)
+    pygame.draw.rect(screen, "gray", canvas_rect, 4)
 
 
     # Draw Sidebar
-    pygame.draw.rect(screen, "blue", sidebar, 4)
+    pygame.draw.rect(screen, "black", sidebar, 4)
 
     # Sidebar Logic
-    # Brush Slider
-    text = monocraft.render(f"Brush Size:{brush_size:>2}", False, "black")
+    # Canvas Sizer
+
+    text = monocraft.render("Canvas Size", False, "black")
     text_rect = text.get_rect(center=(sidebar.centerx, sidebar.height / 8 * 1.25))
     screen.blit(text, text_rect)
 
-    brush_slider = pygame.Rect((0, sidebar.height / 8 * 1.5), (sidebar.width * 0.75, 20))
+    text = monocraft.render("x", False, "black")
+    text_rect = text.get_rect(midtop=(sidebar.centerx, sidebar.height / 8 * 1.5))
+    screen.blit(text, text_rect)
+
+    size_box = pygame.Rect(sidebar.left, sidebar.height / 8 * 1.5, sidebar.width * 0.75, 30)
+    size_box.center = (text_rect.center)
+
+    for i in range(2):
+        size_rect = pygame.draw.rect(screen, "lightgray", (size_box.left if not i else size_box.right - 60, size_box.top, 60, 30))
+        
+        if size_rect.collidepoint(mouse_pos):
+            focused = True
+            if click:
+                click = False
+                size_textbox = i
+                _dim_text = []
+        else:
+            focused = False
+            size_textbox = -1
+            pygame.key.stop_text_input()
+
+            
+        pygame.draw.rect(screen, "gray" if focused else "lightgray", size_rect)
+        pygame.draw.rect(screen, "black", size_rect, 2)
+
+
+
+
+    # Brush Slider
+    text = monocraft.render(f"Brush Size:{brush_size:>2}", False, "black")
+    text_rect = text.get_rect(center=(sidebar.centerx, sidebar.height / 8 * 2.25))
+    screen.blit(text, text_rect)
+
+    brush_slider = pygame.Rect((0, sidebar.height / 8 * 2.5), (sidebar.width * 0.75, 20))
     brush_slider.centerx = sidebar.centerx
     brush_knob = pygame.Rect((brush_pos, brush_slider.top), (brush_slider.width / 10, brush_slider.height))
     
@@ -157,11 +195,11 @@ while running:
 
     # Brush Type
     text = monocraft.render(f"Brush: {brush_types[brush_type]:<6}", False, "black")
-    text_rect = text.get_rect(center=(sidebar.centerx, sidebar.height / 3.5))
+    text_rect = text.get_rect(center=(sidebar.centerx, sidebar.height / 8 * 3.25))
     screen.blit(text, text_rect)
 
     for i in range(len(brush_types)):
-        button_rect = pygame.draw.rect(screen, "lightgray", ((sidebar.width + 20) // 6 * i + 16, sidebar.height / 3.25, (sidebar.width - 8) // 6, (sidebar.width - 8) // 6))
+        button_rect = pygame.draw.rect(screen, "gray" if brush_type == i else "lightgray", ((sidebar.width + 20) // 6 * i + 16, sidebar.height / 8 * 3.5, (sidebar.width - 8) // 6, (sidebar.width - 8) // 6))
         button_rect = pygame.draw.rect(screen, "black", button_rect, 2)
         
         if button_rect.collidepoint(mouse_pos) and click:
