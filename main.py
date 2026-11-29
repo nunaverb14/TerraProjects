@@ -105,9 +105,11 @@ def menu_function(button: str, item: str):
     pass
 
 # Side Panel
+
 brush_pos = 30
 brush_size = 1
-brush_type = 1
+brush_types = ["Square", "Line", "Box", "Eraser", "Picker"]
+brush_type = 0
 sidebar = pygame.Rect((menubar.bottomleft), (screen_rect.right - 660, screen_rect.height - menubar.height))
 
 
@@ -137,7 +139,7 @@ while running:
 
     # Sidebar Logic
     # Brush Slider
-    text = monocraft.render(f"Brush Size: {brush_size}", False, "black")
+    text = monocraft.render(f"Brush Size:{brush_size:>2}", False, "black")
     text_rect = text.get_rect(center=(sidebar.centerx, sidebar.height / 8 * 1.25))
     screen.blit(text, text_rect)
 
@@ -154,14 +156,17 @@ while running:
     pygame.draw.rect(screen, "darkgray", brush_knob)
 
     # Brush Type
-    text = monocraft.render(f"Brush Type: {brush_type}", False, "black")
+    text = monocraft.render(f"Brush: {brush_types[brush_type]:<6}", False, "black")
     text_rect = text.get_rect(center=(sidebar.centerx, sidebar.height / 3.5))
     screen.blit(text, text_rect)
 
-    brush_types = ["brush", "line", "rectangle", "eraser", "picker"]
     for i in range(len(brush_types)):
-        button_rect = pygame.draw.rect(screen, (255 - i * 16, i * 32, i * 16), ((sidebar.width + 20) // 6 * i + 16, sidebar.height / 3.25, (sidebar.width - 8) // 6, (sidebar.width - 8) // 6))
-
+        button_rect = pygame.draw.rect(screen, "lightgray", ((sidebar.width + 20) // 6 * i + 16, sidebar.height / 3.25, (sidebar.width - 8) // 6, (sidebar.width - 8) // 6))
+        button_rect = pygame.draw.rect(screen, "black", button_rect, 2)
+        
+        if button_rect.collidepoint(mouse_pos) and click:
+            click = False
+            brush_type = i
 
     # Color Selection Box
     text = monocraft.render("Colors", False, "black")
