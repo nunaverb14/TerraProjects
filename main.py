@@ -248,7 +248,19 @@ while running:
                 elif event.key == pygame.K_EQUALS or event.key == pygame.K_KP_PLUS:
                     color_palette = min(len(colors.palettes) - 1, color_palette + 1)
                 elif event.key == pygame.K_MINUS or event.key == pygame.K_KP_MINUS:
-                    color_palette = max(0, color_palette - 1)                
+                    color_palette = max(0, color_palette - 1)
+                elif event.key == pygame.K_p:
+                    brush_type = 0
+                elif event.key == pygame.K_l:
+                    brush_type = 1
+                elif event.key == pygame.K_b:
+                    brush_type = 2
+                elif event.key == pygame.K_e:
+                    current_color = "white"
+                elif event.key == pygame.K_o:
+                    brush_type = 4
+                elif event.key == pygame.K_s and event.mod & pygame.KMOD_CTRL:
+                    menu_function(1, 2)    
 
     screen.fill("white")
     mouse_pos = pygame.mouse.get_pos()
