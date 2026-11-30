@@ -14,6 +14,7 @@ monocraft = pygame.font.Font(pygame.font.match_font("Monocraft"))
 class Pixel(pygame.Rect):
     pixel_array = []
 
+    @staticmethod
     def draw_pixels(surface: pygame.Surface):
         for pixel in Pixel.pixel_array:
             pygame.draw.rect(surface, pixel.color, pixel.rect)
@@ -115,19 +116,27 @@ sidebar = pygame.Rect((menubar.bottomleft), (screen_rect.right - 660, screen_rec
 text_input = False
 input_key = ""
 size_textbox = -1    
-canvas_size = ["", ""]
-dim_text = ["", ""]  
 
 pixel_size = 20
 current_color = ""
 canvas_window = pygame.Rect(sidebar.topright, (660, 660))
-canvas_rect = pygame.Rect(0, 0, 50, 50, center=canvas_window.center)
+canvas_size = [canvas_window.height // pixel_size] * 2
+canvas_rect = pygame.Rect(canvas_window.topleft, (canvas_size[0] * pixel_size, canvas_size[1] * pixel_size))
+canvas_rect.center = canvas_window.center
 
 def draw(*args):
     pass
 
-def redraw_canvas(*args):
-    pass
+def draw_canvas(size: tuple[int, int]):
+    canvas_rect = pygame.Rect(canvas_window.topleft, (size[0] * pixel_size, size[1] * pixel_size))
+    canvas_rect.center = canvas_window.center
+    
+    for y in range(size[1]):
+        for x in range(size[0]):
+            pos = x * pixel_size + canvas_rect.top, y * pixel_size + canvas_rect.left
+            Pixel((pos, (pixel_size, pixel_size)), "white")
+
+draw_canvas(canvas_size)
 
 running = True
 while running:
@@ -144,7 +153,11 @@ while running:
     screen.fill("white")
     mouse_pos = pygame.mouse.get_pos()
 
+    # Draw Canvas
     pygame.draw.rect(screen, "gray", canvas_window, 4)
+    Pixel.draw_pixels(screen)
+
+    # Canvas Logic
 
     # Draw Sidebar
     pygame.draw.rect(screen, "black", sidebar, 4)
@@ -176,14 +189,16 @@ while running:
             if input_key != "":
                 key = pygame.key.name(input_key)
 
-                if key.isdigit() and len(canvas_size[i]) < 2:
+                if key.isdigit() and len(str(canvas_size[i])) < 2:
                     dimension = canvas_window.width if not i else canvas_window.height
 
-                    if int(canvas_size[i] + key) > 0 and int(canvas_size[i] + key) <= dimension // pixel_size:
-                        canvas_size[i] += key
-                elif input_key == pygame.K_BACKSPACE and len(canvas_size[i]) > 0:
-                    canvas_size[i] = canvas_size[i][:-1]
+                    if int(str(canvas_size[i]) + key) > 0 and int(str(canvas_size[i]) + key) <= dimension // pixel_size:
+                        canvas_size[i] = int(str(canvas_size[i]) + key)
+                elif input_key == pygame.K_BACKSPACE and len(str(canvas_size[i])) > 0:
+                    canvas_size[i] = int(str(canvas_size[i])[:-1]) if str(canvas_size[i])[:-1] else 0
                 
+                print(canvas_size)
+            
                 input_key = ""
 
             if not size_rect.collidepoint(mouse_pos):
@@ -191,12 +206,12 @@ while running:
                 text_input = False
                 input_key = ""
                 size_textbox = -1
-                redraw_canvas(canvas_size)
+                draw_canvas(canvas_size)
                 
         pygame.draw.rect(screen, "gray" if focused else "lightgray", size_rect)
         pygame.draw.rect(screen, "black", size_rect, 2)
         
-        text = monocraft.render(canvas_size[i], False, "black")
+        text = monocraft.render(str(canvas_size[i]), False, "black")
         text_rect = text.get_rect(center=size_rect.center)
         screen.blit(text, text_rect)
 
