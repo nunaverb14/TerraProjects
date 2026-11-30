@@ -118,22 +118,38 @@ menu_item = -1
 menubar = pygame.Rect(0, 0, screen_rect.width, screen_rect.bottom - 660)
 menu_label = {
     "File": ["Open", "Save"],
-    "Edit": ["Clear"],
+    "Edit": ["Fill", "Clear"],
     "View": ["Grid"],
 }
 
 def menu_function(button: str, item: str):
-    # if button == 0:
-    #     if item == 0:
-
-    #     if item == 1:
-
-    # elif button == 1:
-    #     if item == 0:
-
-    # elif button == 2:
-    #     if item == 0:
-    pass
+    global show_grid, canvas_size
+    if button == "File":
+        if item == "Open":
+            print("Sorry, this feature is currently a work in progress.")
+            file = filedialog.askopenfilename(title="Open File", filetypes=[["Image Files", [".png", ".jpeg", ".bmp"]]])
+            print(file)
+            if file:
+                image = pygame.image.load(file)
+                canvas_size = (image.width // pixel_size, image.height // pixel_size)
+                draw_canvas(canvas_size)
+                for y in range(canvas_size[1]):
+                    for x in range(canvas_size[0]):
+                        Pixel.pixel_array[y * canvas_size[1] + x].color = image.get_at((x * pixel_size, y * pixel_size))
+        elif item == "Save":
+            file = filedialog.asksaveasfilename(title="Save File", filetypes=[["Image Files", [".png", ".jpeg", ".bmp"]]])
+            if file:
+                pygame.image.save(screen.subsurface(canvas_rect), file)
+    elif button == "Edit":
+        if item == "Fill":
+            for pixel in Pixel.pixel_array:
+                pixel.color = current_color
+        elif item == "Clear":
+            for pixel in Pixel.pixel_array:
+                pixel.color = "white"
+    elif button == "View":
+        if item == "Grid":
+            show_grid = not show_grid
 
 # Side Panel
 brush_pos = 30
@@ -156,7 +172,7 @@ def pick_color(pixel: WafflePixel):
 text_input = False
 input_key = ""
 size_textbox = -1    
-
+show_grid = False
 pixel_size = 15
 current_color = "white"
 canvas_window = pygame.Rect(sidebar.topright, (660, 660))
@@ -196,8 +212,6 @@ def draw(pixel: Pixel):
                 line_preview = pygame.Surface((abs(mouse_pos[0] - line_start.left), abs(mouse_pos[1] - line_start.top)))
                 line_preview.fill(current_color)
             else:
-                # line_rect = pygame.Rect(line_start.rect.topleft, line_preview.size)
-
                 for pixel in Pixel.pixel_array:
                     if pixel.rect.colliderect(line_preview.get_rect(topleft=line_start.topleft)):
                         pixel.color = current_color
@@ -259,8 +273,10 @@ while running:
                     current_color = "white"
                 elif event.key == pygame.K_o:
                     brush_type = 4
+                elif event.key == pygame.K_g:
+                    show_grid = not show_grid
                 elif event.key == pygame.K_s and event.mod & pygame.KMOD_CTRL:
-                    menu_function(1, 2)    
+                    menu_function(0, 1)    
 
     screen.fill("white")
     mouse_pos = pygame.mouse.get_pos()
@@ -280,6 +296,12 @@ while running:
         line_preview.fill(current_color)
         screen.blit(line_preview, line_start.rect)
 
+    if show_grid:
+        for i in range(canvas_size[0]):
+            pygame.draw.line(screen, "black", (i * pixel_size + canvas_rect.left, canvas_rect.top), (i * pixel_size + canvas_rect.left, canvas_rect.bottom), 2)
+        for i in range(canvas_size[1]):
+            pygame.draw.line(screen, "black", (canvas_rect.left, i * pixel_size + canvas_rect.top), (canvas_rect.right, i * pixel_size + canvas_rect.top), 2)
+    
     # Draw Sidebar
     pygame.draw.rect(screen, "black", sidebar, 4)
 
