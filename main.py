@@ -22,7 +22,9 @@ class Pixel(pygame.Rect):
     def __init__(self, rect: pygame.Rect, color: pygame.Color):
         Pixel.pixel_array.append(self)
 
-        self.rect = rect
+        self.rect = pygame.Rect(rect)
+        self.x = self.rect.x
+        self.y = self.rect.y
         self.color = color
 
 class Waffle():
@@ -118,22 +120,38 @@ input_key = ""
 size_textbox = -1    
 
 pixel_size = 20
-current_color = ""
+current_color = "white"
 canvas_window = pygame.Rect(sidebar.topright, (660, 660))
 canvas_size = [canvas_window.height // pixel_size] * 2
 canvas_rect = pygame.Rect(canvas_window.topleft, (canvas_size[0] * pixel_size, canvas_size[1] * pixel_size))
 canvas_rect.center = canvas_window.center
 
-def draw(*args):
-    pass
+line_start = 0
+def draw(pixel: Pixel):
+    global current_color, click, line_start
+    if brush_type == 0:
+        if click:
+            pixel.color = current_color
+
+    if not line_start:
+        line_start = pixel
+    else:
+        print(max(abs(line_start.x - pixel.x), abs(line_start.y - pixel.y)))
+        line_start = 0
+
+    if brush_type == 4:
+        if click:
+            click = False
+            current_color = pixel.color
 
 def draw_canvas(size: tuple[int, int]):
+    global canvas_rect
     canvas_rect = pygame.Rect(canvas_window.topleft, (size[0] * pixel_size, size[1] * pixel_size))
     canvas_rect.center = canvas_window.center
-    
+    Pixel.pixel_array.clear()
     for y in range(size[1]):
         for x in range(size[0]):
-            pos = x * pixel_size + canvas_rect.top, y * pixel_size + canvas_rect.left
+            pos = ((x * pixel_size) + canvas_rect.left, (y * pixel_size) + canvas_rect.top)
             Pixel((pos, (pixel_size, pixel_size)), "white")
 
 draw_canvas(canvas_size)
@@ -147,17 +165,22 @@ while running:
             click = True
         if event.type == pygame.MOUSEBUTTONUP:
             click = False
-        if event.type == pygame.KEYDOWN and text_input:
-            input_key = event.key
+        if event.type == pygame.KEYDOWN:
+            if text_input:
+                input_key = event.key
 
     screen.fill("white")
     mouse_pos = pygame.mouse.get_pos()
 
     # Draw Canvas
     pygame.draw.rect(screen, "gray", canvas_window, 4)
+    pygame.draw.rect(screen, "blue", ((canvas_rect.left - 2, canvas_rect.top - 2), (canvas_rect.width + 4, canvas_rect.height + 4)), 4)
     Pixel.draw_pixels(screen)
 
     # Canvas Logic
+    for pixel in Pixel.pixel_array:
+        if pixel.rect.collidepoint(mouse_pos):
+            draw(pixel)
 
     # Draw Sidebar
     pygame.draw.rect(screen, "black", sidebar, 4)
@@ -208,7 +231,7 @@ while running:
                 size_textbox = -1
                 draw_canvas(canvas_size)
                 
-        pygame.draw.rect(screen, "gray" if focused else "lightgray", size_rect)
+        pygame.draw.rect(screen, "gray" if focused and text_input else "lightgray", size_rect)
         pygame.draw.rect(screen, "black", size_rect, 2)
         
         text = monocraft.render(str(canvas_size[i]), False, "black")
@@ -244,6 +267,7 @@ while running:
         if button_rect.collidepoint(mouse_pos) and click:
             click = False
             brush_type = i
+            line_start = 0
 
     # Color Selection Box
     text = monocraft.render("Colors", False, "black")
