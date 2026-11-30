@@ -17,7 +17,7 @@ class Pixel(pygame.Rect):
     @staticmethod
     def draw_pixels(surface: pygame.Surface):
         for pixel in Pixel.pixel_array:
-            pygame.draw.rect(surface, pixel.color, pixel.rect)
+            pygame.draw.rect(surface, pixel.color, pixel.rect)        
 
     def __init__(self, rect: pygame.Rect, color: pygame.Color):
         Pixel.pixel_array.append(self)
@@ -27,13 +27,13 @@ class Pixel(pygame.Rect):
         self.y = self.rect.y
         self.color = color
 
+class WafflePixel():
+    def __init__(self, waffle, rect: pygame.Rect, color):
+        self.waffle = waffle
+        self.rect = pygame.Rect(rect)
+        self.color = color
+
 class Waffle():
-
-    class _WafflePixel():
-        def __init__(self, rect: pygame.Rect, color):
-            self.rect = pygame.Rect(rect)
-            self.color = color
-
     def __init__(self, size: int, rows: int, columns: int, pos: tuple[int, int], dx: int = 0, dy: int = 0, color: str = "white", border: int = 2):
         self.pixel_size = size
         self.num_cols = columns
@@ -41,15 +41,32 @@ class Waffle():
         self.col_spacing = dx
         self.row_spacing = dy
         self.border_Width = border
-        self.pixels: list[Waffle._WafflePixel] = []
+        self.pixels: list[WafflePixel] = []
         self.pos = pos
         self.default_color = color
 
         for y in range(self.num_rows):
             for x in range(self.num_cols):
                 pos = (x * (self.pixel_size + self.col_spacing) + self.pos[0], y * (self.pixel_size + self.row_spacing) + self.pos[1])
-                self.pixels.append(Waffle._WafflePixel((pos, (self.pixel_size, self.pixel_size)), self.default_color))
+                self.pixels.append(WafflePixel(self, (pos, (self.pixel_size, self.pixel_size)), self.default_color))
 
+    def shift_hotbar(self, color):
+        match = -1
+        for i in range(self.num_cols):
+            if self.pixels[i].color == color:
+                match = i
+                break
+
+        if match > 0:
+            self.switch_pixels(0, match)
+        else:
+            i = 0
+            for i in range(self.num_cols - 1):
+                p = self.num_cols - i - 1
+                self.pixels[p].color = self.pixels[p - 1].color
+            
+            self.pixels[0].color = color
+            
     def switch_pixels(self, pixel1: int, pixel2: int):
         color = self.pixels[pixel1].color
         self.pixels[pixel1].color = self.pixels[pixel2].color
@@ -105,21 +122,41 @@ menu_label = {
 }
 
 def menu_function(button: str, item: str):
+    # if button == 0:
+    #     if item == 0:
+
+    #     if item == 1:
+
+    # elif button == 1:
+    #     if item == 0:
+
+    # elif button == 2:
+    #     if item == 0:
     pass
+
 
 # Side Panel
 brush_pos = 30
 brush_size = 1
 brush_types = ["Square", "Line", "Box", "Eraser", "Picker"]
 brush_type = 0
+
 sidebar = pygame.Rect((menubar.bottomleft), (screen_rect.right - 660, screen_rect.height - menubar.height))
+color_box = pygame.Rect(sidebar.left, sidebar.height * 0.75, sidebar.width - 12, 90)
+color_box.centerx = sidebar.centerx
+colors = Waffle(21, 4, 10, color_box.topleft, 2, 2, color="lightgray")
+
+def pick_color(pixel: WafflePixel):
+    global current_color
+    current_color = pixel.color
+    colors.shift_hotbar(current_color)
 
 # Canvas
 text_input = False
 input_key = ""
 size_textbox = -1    
 
-pixel_size = 20
+pixel_size = 15
 current_color = "white"
 canvas_window = pygame.Rect(sidebar.topright, (660, 660))
 canvas_size = [canvas_window.height // pixel_size] * 2
@@ -219,9 +256,7 @@ while running:
                         canvas_size[i] = int(str(canvas_size[i]) + key)
                 elif input_key == pygame.K_BACKSPACE and len(str(canvas_size[i])) > 0:
                     canvas_size[i] = int(str(canvas_size[i])[:-1]) if str(canvas_size[i])[:-1] else 0
-                
-                print(canvas_size)
-            
+
                 input_key = ""
 
             if not size_rect.collidepoint(mouse_pos):
@@ -276,13 +311,12 @@ while running:
 
     color_box = pygame.Rect(sidebar.left, sidebar.height * 0.75, sidebar.width - 12, 90)
     color_box.centerx = sidebar.centerx
-    colors = Waffle(21, 4, 10, color_box.topleft, 2, 2, color="lightgray")
     colors.set_palette("default")
 
     for pixel in colors.pixels:
         if pixel.rect.collidepoint(mouse_pos) and click:
             click = False
-            current_color = pixel.color
+            pick_color(pixel)
 
     colors.draw_waffle(screen)
 
