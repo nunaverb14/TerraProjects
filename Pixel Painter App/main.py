@@ -25,6 +25,7 @@ class Pixel(pygame.Rect):
         self.rect = pygame.Rect(rect)
         self.x = self.rect.x
         self.y = self.rect.y
+        self.pixel_size = self.rect.width
         self.color = color
 
 class WafflePixel():
@@ -138,7 +139,7 @@ def menu_function(button: str, item: str):
 brush_pos = 30
 brush_size = 1
 brush_types = ["Square", "Line", "Box", "Eraser", "Picker"]
-brush_type = 0
+brush_type = -1
 
 sidebar = pygame.Rect((menubar.bottomleft), (screen_rect.right - 660, screen_rect.height - menubar.height))
 color_box = pygame.Rect(sidebar.left, sidebar.height * 0.75, sidebar.width - 12, 90)
@@ -164,17 +165,48 @@ canvas_rect = pygame.Rect(canvas_window.topleft, (canvas_size[0] * pixel_size, c
 canvas_rect.center = canvas_window.center
 
 line_start = 0
+line_preview = None
 def draw(pixel: Pixel):
-    global current_color, click, line_start
+    global current_color, click, line_start, line_preview, mouse_pos
     if brush_type == 0:
         if click:
             pixel.color = current_color
 
-    if not line_start:
-        line_start = pixel
-    else:
-        print(max(abs(line_start.x - pixel.x), abs(line_start.y - pixel.y)))
-        line_start = 0
+    if brush_type == 1:
+        if click:
+            click = False
+            if not (line_start or line_preview):
+                line_start = pixel
+                line_preview = pygame.Surface((abs(mouse_pos[0] - line_start.left), abs(mouse_pos[1] - line_start.top )))
+                line_preview.fill(current_color)
+            else:
+                line_rect = pygame.Rect(line_start.rect.topleft, (pixel.pixel_size, line_preview.height) if line_preview.height >= line_preview.width else (line_preview.width, pixel.pixel_size))
+                
+                for pixel in Pixel.pixel_array:
+                    if pixel.rect.colliderect(line_rect):
+                        pixel.color = current_color
+                line_start = 0
+                line_preview = None
+
+    if brush_type == 2:
+        if click:
+            click = False
+            if not (line_start or line_preview):
+                line_start = pixel
+                line_preview = pygame.Surface((abs(mouse_pos[0] - line_start.left), abs(mouse_pos[1] - line_start.top)))
+                line_preview.fill(current_color)
+            else:
+                # line_rect = pygame.Rect(line_start.rect.topleft, line_preview.size)
+
+                for pixel in Pixel.pixel_array:
+                    if pixel.rect.colliderect(line_preview.get_rect(topleft=line_start.topleft)):
+                        pixel.color = current_color
+                line_start = 0
+                line_preview = None
+
+    if brush_type == 3:
+            if click:
+                pixel.color = "white"
 
     if brush_type == 4:
         if click:
@@ -182,7 +214,10 @@ def draw(pixel: Pixel):
             current_color = pixel.color
 
 def draw_canvas(size: tuple[int, int]):
-    global canvas_rect
+    global canvas_rect, brush_type, line_start, line_preview
+    brush_type = 1
+    line_start = 0
+    line_preview = None
     canvas_rect = pygame.Rect(canvas_window.topleft, (size[0] * pixel_size, size[1] * pixel_size))
     canvas_rect.center = canvas_window.center
     Pixel.pixel_array.clear()
@@ -192,6 +227,7 @@ def draw_canvas(size: tuple[int, int]):
             Pixel((pos, (pixel_size, pixel_size)), "white")
 
 draw_canvas(canvas_size)
+pick_color(colors.pixels[colors.num_cols * 3 + 1])
 
 running = True
 while running:
@@ -208,11 +244,11 @@ while running:
             else:
                 key = pygame.key.name(event.key)
                 if key.isdigit():
-                    pick_color(colors.pixels[int(key)])
-                if event.key == pygame.K_EQUALS or event.key == pygame.K_KP_PLUS:
+                    current_color = colors.pixels[int(key)].color
+                elif event.key == pygame.K_EQUALS or event.key == pygame.K_KP_PLUS:
                     color_palette = min(len(colors.palettes) - 1, color_palette + 1)
-                if event.key == pygame.K_MINUS or event.key == pygame.K_KP_MINUS:
-                    color_palette = max(0, color_palette - 1)
+                elif event.key == pygame.K_MINUS or event.key == pygame.K_KP_MINUS:
+                    color_palette = max(0, color_palette - 1)                
 
     screen.fill("white")
     mouse_pos = pygame.mouse.get_pos()
@@ -226,6 +262,11 @@ while running:
     for pixel in Pixel.pixel_array:
         if pixel.rect.collidepoint(mouse_pos):
             draw(pixel)
+
+    if line_start or line_preview:
+        line_preview = pygame.Surface(((abs(mouse_pos[0] - line_start.left) // pixel_size + 1) * pixel_size, (abs(mouse_pos[1] - line_start.top) // pixel_size + 1) * pixel_size))
+        line_preview.fill(current_color)
+        screen.blit(line_preview, line_start.rect)
 
     # Draw Sidebar
     pygame.draw.rect(screen, "black", sidebar, 4)
@@ -311,6 +352,7 @@ while running:
             click = False
             brush_type = i
             line_start = 0
+            line_preview = None
 
     # Color Selection Box
     text = monocraft.render("Colors", False, "black")
