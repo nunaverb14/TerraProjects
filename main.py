@@ -44,6 +44,7 @@ class Waffle():
         self.pixels: list[WafflePixel] = []
         self.pos = pos
         self.default_color = color
+        self.palettes = ["default", "fire", "water", "nature", "pastel"]
 
         for y in range(self.num_rows):
             for x in range(self.num_cols):
@@ -57,7 +58,7 @@ class Waffle():
                 match = i
                 break
 
-        if match > 0:
+        if match > -1:
             self.switch_pixels(0, match)
         else:
             i = 0
@@ -102,7 +103,6 @@ class Waffle():
             for i in range(self.num_cols * 3):
                 self.pixels[i + self.num_cols].color = pygame.Color.from_hsva(360 / (self.num_cols * 3) * i, 50, 100)
 
-
     def draw_waffle(self, surface: pygame.Surface):
         for pixel in self.pixels:
             pygame.draw.rect(surface, pixel.color, pixel.rect)
@@ -134,7 +134,6 @@ def menu_function(button: str, item: str):
     #     if item == 0:
     pass
 
-
 # Side Panel
 brush_pos = 30
 brush_size = 1
@@ -145,6 +144,7 @@ sidebar = pygame.Rect((menubar.bottomleft), (screen_rect.right - 660, screen_rec
 color_box = pygame.Rect(sidebar.left, sidebar.height * 0.75, sidebar.width - 12, 90)
 color_box.centerx = sidebar.centerx
 colors = Waffle(21, 4, 10, color_box.topleft, 2, 2, color="lightgray")
+color_palette = 0
 
 def pick_color(pixel: WafflePixel):
     global current_color
@@ -205,6 +205,14 @@ while running:
         if event.type == pygame.KEYDOWN:
             if text_input:
                 input_key = event.key
+            else:
+                key = pygame.key.name(event.key)
+                if key.isdigit():
+                    pick_color(colors.pixels[int(key)])
+                if event.key == pygame.K_EQUALS or event.key == pygame.K_KP_PLUS:
+                    color_palette = min(len(colors.palettes) - 1, color_palette + 1)
+                if event.key == pygame.K_MINUS or event.key == pygame.K_KP_MINUS:
+                    color_palette = max(0, color_palette - 1)
 
     screen.fill("white")
     mouse_pos = pygame.mouse.get_pos()
@@ -311,7 +319,7 @@ while running:
 
     color_box = pygame.Rect(sidebar.left, sidebar.height * 0.75, sidebar.width - 12, 90)
     color_box.centerx = sidebar.centerx
-    colors.set_palette("default")
+    colors.set_palette(colors.palettes[color_palette])
 
     for pixel in colors.pixels:
         if pixel.rect.collidepoint(mouse_pos) and click:
