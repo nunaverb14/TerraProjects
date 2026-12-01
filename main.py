@@ -126,7 +126,6 @@ def menu_function(button: str, item: str):
     global show_grid, canvas_size
     if button == "File":
         if item == "Open":
-            print("Sorry, this feature is currently a work in progress.")
             file = filedialog.askopenfilename(title="Open File", filetypes=[["Image Files", [".png", ".jpeg", ".bmp"]]])
             print(file)
             if file:
@@ -356,7 +355,7 @@ while running:
         text_rect = text.get_rect(center=size_rect.center)
         screen.blit(text, text_rect)
 
-    # Brush Slider
+    # ========== TODO: Brush Slider ========== 
     text = monocraft.render(f"Brush Size:{brush_size:>2}", False, "black")
     text_rect = text.get_rect(center=(sidebar.centerx, sidebar.height / 8 * 2.25))
     screen.blit(text, text_rect)
