@@ -10,6 +10,7 @@ This is the repository for all of my projects for Hack Club Terra. All games are
 - [Fall Farmer](#Fall-Farmer)
 - [Image Slicer Puzzle Game](#Image-Slicer-Puzzle-Game)
 - [Color Fighter](#Color-Fighter)
+- [Pixel Painter App](#Pixel-Painter-App)
 
 ### Galahax
 A Galaga-style shooter game about destroying hacker ships. Made completely in Python using Pygame. 
@@ -67,3 +68,31 @@ Color Fighter is a multiplayer _(2-player)_ fighting game where you try to defea
 With a friend, obviously... Player 1 Controls: Movement-WASD Attack/Shoot-QE. Player 2 Controls: Movement-IJKL Attack/Shoot-UO.
 
 <img width="1602" height="940" alt="image" src="https://github.com/user-attachments/assets/9fff2e9a-155d-4fd2-99a2-cf4fa885ef0e" />
+
+### Pixel Painter App
+
+Pixel Painter App is a simple pixel art editor with many features. Made in Python using Pygame and Tkinter.
+
+Features:
+Resizable Canvas, Multiple Brushes, Preset Color Palettes, and File Saving
+
+Controls:
+Use left click and drag to draw.
+When changing the canvas size, you must press [backspace] before typing a new number.
+
+Keyboard Shortcuts:
+P: Regular Brush
+
+L: Line Brush
+
+B: Box Brush
+
+E: Eraser
+
+O: Color Picker
+
+G: Grid
+
+Ctrl + S: Save Image
+
+<img width="1127" height="940" alt="Screenshot 2026-11-29 193503" src="https://github.com/user-attachments/assets/0715d0f2-1b97-4b17-8502-4af01b45dea0" />
